@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +30,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
+import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +39,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberDatePickerState
@@ -50,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -157,26 +162,113 @@ fun MainScreenContent(viewModel: MainActivityViewModel) {
 }
 
 @Composable
-fun GameScoreboardItem(game:Game) {
-    Column(
+fun GameScoreboardItem(game: Game) {
+    val backgroundColor = MaterialTheme.colorScheme.primary
+
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
+            .background(backgroundColor, RoundedCornerShape(8.dp))
             .padding(8.dp)
     ) {
-        Text(
-            text = "${game.awayName} (${game.awayScore ?: "--"}) vs ${game.homeName} (${game.homeScore ?: "--"})",
-            style = MaterialTheme.typography.bodyLarge
-        )
-        Text(
-            text = "Start: ${game.time} (${game.date})",
-            style = MaterialTheme.typography.bodySmall
-        )
-        Text(
-            text = "Status: ${game.gameState}",
-            style = MaterialTheme.typography.bodySmall
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(0.6f)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = game.awayName,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = if (game.awayWinner) FontWeight.Bold else FontWeight.Normal
+                        ),
+                        color = Color.White
+                    )
+                    Text(
+                        text = game.awayScore,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = if (game.awayWinner) FontWeight.Bold else FontWeight.Normal
+                        ),
+                        color = Color.White
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = game.homeName,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = if (game.homeWinner) FontWeight.Bold else FontWeight.Normal
+                        ),
+                        color = Color.White
+                    )
+                    Text(
+                        text = game.homeScore,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = if (game.homeWinner) FontWeight.Bold else FontWeight.Normal
+                        ),
+                        color = Color.White
+                    )
+                }
+            }
+            VerticalDivider(
+                color = Color.White,
+                modifier = Modifier
+                    .fillMaxHeight(),
+                thickness = 2.dp
+            )
+            Column(
+                modifier = Modifier
+                    .weight(0.4f)
+                    .fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                when (game.gameState) {
+                    "final" -> {
+                        Text(
+                            text = "Final",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color.White
+                        )
+                    }
+
+                    "pre" -> {
+                        Text(
+                            text = game.date,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color.White
+                        )
+                        Text(
+                            text = game.time,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color.White
+                        )
+                    }
+
+                    "live" -> {
+                        Text(
+                            text = game.timeRemaining,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color.White
+                        )
+                        Text(
+                            text = game.currentPeriod,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
